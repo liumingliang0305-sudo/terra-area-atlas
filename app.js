@@ -1,3 +1,4 @@
+import { summary, profileContent } from "./profile.js";
 import { projector, prepare } from "./project.js";
 import {
   geoOrthographic,
@@ -658,10 +659,20 @@ function update() {
     sources[p.s] +
     '<i data-lucide="info"></i></button></div><div class="num">' +
     fmt(p) +
-    ' <span>km²</span></div><button id="enter">' +
+    " <span>km²</span></div>" +
+    summary(p) +
+    '<button id="enter">' +
     text +
     '<i data-lucide="arrow-right"></i></button>';
   $("origin").onclick = showInfo;
+  if ($("profile"))
+    $("profile").onclick = () => {
+      openDialog(
+        p.p === "world" ? "国情与经贸" : "地区经贸指南",
+        profileContent(p, byId),
+      );
+      createIcons({ icons });
+    };
   if (parent) $("up").onclick = () => go(group, parent.p, parent.p !== "world");
   $("enter").onclick = () =>
     canDrill

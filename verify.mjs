@@ -27,6 +27,20 @@ async function find(place) {
 await check("#detail", "9,600,000");
 await page.mouse.move(775, 365);
 await check("#hint", "中国");
+await page.click('#rows [data-place="BRA"]');
+await check("#profile", "巴西利亚");
+await page.click("#profile");
+await check(".country", "铁矿砂");
+await check(".amounts", "715.87");
+assert.match(
+  await page.locator('article a[href$="/baxi.pdf"]').getAttribute("href"),
+  /mofcom\.gov\.cn/,
+);
+assert.equal(await page.locator('article a[href*="cs.mfa.gov.cn"]').count(), 1);
+assert.equal(await page.locator('article a[href*="fmprc.gov.cn"]').count(), 2);
+await page.keyboard.press("Escape");
+await page.click("#home");
+await check("#profile", "北京");
 await page.click("#enter");
 await check("#listTitle", "省级");
 await page.waitForTimeout(700);
@@ -66,6 +80,20 @@ await find("浙江省");
 await page.click("#enter");
 await check(".crumb", "市级");
 await find("杭州市");
+assert.equal(await page.locator("#profile").count(), 0);
+await find("尼日利亚");
+await page.click("#profile");
+await check(".country", "阿布贾");
+await check(".country", "职衔");
+await page.click("#close");
+await find("梵蒂冈");
+await page.click("#profile");
+await check(".country", "未匹配");
+assert.equal(await page.locator(".trade").count(), 0);
+await page.keyboard.press("Escape");
+await find("南极洲");
+await check(".noProfile", "暂无");
+assert.equal(await page.locator("#profile").count(), 0);
 console.log(await page.locator(".num").innerText());
 console.log("Errors", errors);
 assert.deepEqual(errors, []);

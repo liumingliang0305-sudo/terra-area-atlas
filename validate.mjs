@@ -31,3 +31,53 @@ for (let group of groups) {
   }
 }
 console.log(places.length, groups.length, stats);
+
+const profiles = JSON.parse(fs.readFileSync("profiles.json"));
+const destinations = Object.values(profiles).filter((p) => p.consular);
+assert.equal(destinations.length, 196);
+for (const [id, p] of Object.entries(profiles)) {
+  const place = ids.get(id);
+  assert(place, id);
+  if (p.consular) {
+    assert.equal(place.p, "world");
+    assert(
+      p.capital &&
+        p.population &&
+        p.location &&
+        p.language &&
+        p.industry &&
+        p.updated,
+      id,
+    );
+    assert.match(p.consular, /^https:\/\/cs\.mfa\.gov\.cn\/ljmdd\//);
+    for (const url of [p.overview, p.relations])
+      assert.match(
+        url,
+        /^https:\/\/www\.fmprc\.gov\.cn\/web\/gjhdq_676201\/gj_676203\//,
+      );
+    assert.equal(
+      new URL("../", p.overview).href,
+      new URL("../", p.relations).href,
+      id,
+    );
+  }
+  for (const url of [p.guide, p.green].filter(Boolean))
+    assert.match(
+      url,
+      /^https:\/\/www\.mofcom\.gov\.cn\/dl\/gbdqzn\/upload\/[\w-]+\.pdf$/,
+    );
+  if (p.trade) assert.match(p.trade, /^约?\d+(\.\d+)?[亿万]美元$/);
+  if (p.flows) {
+    assert(p.trade.endsWith("亿美元"));
+    const [outgoing, incoming] = p.flows.map(Number);
+    const total = parseFloat(p.trade.replace("约", ""));
+    assert(Math.abs(total - outgoing - incoming) < 0.16, id);
+  }
+}
+for (const key of ["consular", "overview", "relations", "guide", "green"]) {
+  const urls = Object.values(profiles)
+    .map((p) => p[key])
+    .filter(Boolean);
+  assert.equal(new Set(urls).size, urls.length, key);
+  console.log(key, urls.length);
+}

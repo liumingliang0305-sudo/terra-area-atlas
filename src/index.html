@@ -110,7 +110,7 @@
     </footer>
     <div id="hint" class="glass" hidden></div>
     <div id="status" role="status">正在绘制地球…</div>
-    <dialog id="modal" class="glass">
+    <dialog aria-labelledby="title" id="modal" class="glass">
       <div class="heading">
         <strong id="title"></strong
         ><button title="关闭" id="close"><i data-lucide="x"></i></button>
@@ -118,6 +118,26 @@
       <article></article>
     </dialog>
     <template id="sources">
+      <h3>国情与经贸</h3>
+      <p>
+        选中国家后，点击「国情与经贸」查看摘要。地理、节日参考
+        <a href="https://cs.mfa.gov.cn/ljmdd/" target="_blank" rel="noopener"
+          >中国领事服务网</a
+        >， 人口和双边贸易额来自<a
+          href="https://www.fmprc.gov.cn/web/gjhdq_676201/gj_676203/"
+          target="_blank"
+          rel="noopener"
+          >外交部</a
+        >。 常用语言与产业列举部分例子。商务往来与当地习俗可查
+        <a
+          href="https://hzf.mofcom.gov.cn/channel/gbzn.shtml"
+          target="_blank"
+          rel="noopener"
+          >商务部国别指南</a
+        >。 资料整理于 2026 年 12 月，统计年份和范围可能不同。贸易额采用 2025
+        年全年数据，进出口以中国为视角。
+        未匹配到的内容留空。节日示例不代表当年放假安排，安全提醒请以官网最新信息为准。
+      </p>
       <h3>边界与地形</h3>
       <p>
         中国采用<a
