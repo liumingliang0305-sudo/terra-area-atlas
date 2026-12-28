@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060c17" />
+    <title>地球图谱 · Area Atlas</title>
+    <link rel="icon" href="logo.svg" />
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="stars"></canvas
+    ><canvas
+      id="earth"
+      aria-label="三维地球，可拖动旋转、滚轮缩放、点击选择地区，方向键旋转，加减键缩放"
+      tabindex="0"
+    ></canvas>
+    <header>
+      <button id="home" title="返回初始视角">
+        <img src="logo.svg" alt="" />地球图谱<span>AREA ATLAS</span>
+      </button>
+      <div id="search">
+        <div class="input">
+          <i data-lucide="search"></i
+          ><input
+            id="q"
+            aria-label="搜索地区"
+            placeholder="搜索国家、省份或城市"
+            autocomplete="off"
+          /><kbd>/</kbd>
+        </div>
+        <div class="glass" id="results" hidden></div>
+      </div>
+      <nav>
+        <button id="info">
+          <i data-lucide="info"></i><span>数据说明</span></button
+        ><b></b
+        ><button id="full" title="切换全屏">
+          <i data-lucide="maximize"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="detail" class="glass"></section>
+      <section id="ranking" class="glass">
+        <div class="rankHead">
+          <i data-lucide="chart-no-axes-column"></i
+          ><strong id="listTitle"></strong><span>km²</span>
+        </div>
+        <div id="rows"></div>
+        <button id="all">
+          查看全部排名<i data-lucide="chevron-right"></i>
+        </button>
+      </section>
+    </main>
+    <div id="tools">
+      <div class="glass">
+        <button title="图层设置" id="layers">
+          <i data-lucide="layers"></i>
+        </button>
+      </div>
+      <div class="glass">
+        <button id="plus" title="放大"><i data-lucide="plus"></i></button
+        ><button id="minus" title="缩小"><i data-lucide="minus"></i></button>
+      </div>
+      <div class="glass">
+        <button title="重置视角" id="reset">
+          <i data-lucide="locate-fixed"></i></button
+        ><button title="自动旋转" id="spin">
+          <i data-lucide="rotate-3d"></i>
+        </button>
+      </div>
+    </div>
+    <div id="settings" class="glass" hidden>
+      <strong>图层设置</strong
+      ><label>地名标注<input type="checkbox" id="labels" checked /></label
+      ><label>面积数值<input type="checkbox" id="values" checked /></label
+      ><label>地形阴影<input type="checkbox" id="terrain" checked /></label
+      ><label>经纬网<input type="checkbox" id="grid" checked /></label
+      ><label>放大进入下一级<input type="checkbox" id="auto" checked /></label>
+    </div>
+    <div id="legend">
+      <div>
+        <span>面积分布 <small>km²</small></span
+        ><span class="key">选中区域</span>
+      </div>
+      <div id="scale"></div>
+      <div id="ticks"></div>
+    </div>
+    <footer>
+      <span
+        ><i data-lucide="mouse"></i>拖动旋转 <b></b> 滚轮缩放
+        <b></b> 点击选取</span
+      ><span id="coords"></span>
+    </footer>
+    <div id="hint" class="glass" hidden></div>
+    <div id="status" role="status">正在绘制地球…</div>
+    <dialog id="modal" class="glass">
+      <div class="heading">
+        <strong id="title"></strong
+        ><button title="关闭" id="close"><i data-lucide="x"></i></button>
+      </div>
+      <article></article>
+    </dialog>
+    <template id="sources">
+      <h3>边界与地形</h3>
+      <p>
+        中国采用<a
+          href="https://datav.aliyun.com/portal/school/atlas/area_selector"
+          target="_blank"
+          >阿里云 DataV 行政区划</a
+        >省、市级图形及南海断续线。参照<a
+          href="https://www.mfa.gov.cn/ziliao_674904/zgdt/202607/t20260722_11989560.shtml"
+          target="_blank"
+          >自然资源部监制的《中国地图》竖版</a
+        >核对主要轮廓和岛屿表示。GS(2021)5447
+        是参考原图的审图号。本交互图未经审图，不能作为法定界线或测绘依据。
+      </p>
+      <p>
+        其他地区采用
+        <a
+          href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/"
+          target="_blank"
+          >Natural Earth 1:1000 万</a
+        >
+        国家和一级行政区图层（5.1.1），起伏阴影为 1:5000
+        万。与中国边界相接处已裁除重叠，并合并可以唯一确定邻区的碎片。浅色虚线示意部分争议界线，采用数据源的<a
+          href="https://www.naturalearthdata.com/about/disputed-boundaries-policy/"
+          target="_blank"
+          >边界口径</a
+        >。数据年份、坐标和精度不同，局部接缝、海岸、小岛及新设区划可能有误。放大不增加原始精度。
+      </p>
+      <h3>面积从哪里来</h3>
+      <p>
+        国家和地区优先采用<a
+          href="https://unstats.un.org/UNSDWebsite/publications/pocketbook/world-stats-pocketbook-2025.pdf"
+          target="_blank"
+          >联合国《世界统计袖珍手册》2025 版</a
+        >的表面积，通常含内陆水域。部分缺项用<a
+          href="https://data.worldbank.org/indicator/AG.SRF.TOTL.K2"
+          target="_blank"
+          >世界银行 2023</a
+        >或<a
+          href="https://www.vaticanstate.va/en/state-and-government/general-informations/geography.html"
+          target="_blank"
+          >梵蒂冈官方资料</a
+        >补充。全球排行列出有统计值的国家及地区，南极洲等仅有图形估值的区域不参与。
+      </p>
+      <p>
+        中国省级采用<a
+          href="https://zh.wikipedia.org/wiki/中华人民共和国省级行政区土地面积列表"
+          target="_blank"
+          >省级土地面积汇编</a
+        >，内地为 2009
+        年第二次全国土地调查，港澳台按表中单列资料（台湾本岛及附属岛屿与澎湖合计取整）。中国内地
+        333 个地级行政区采用<a
+          href="https://zh.wikipedia.org/wiki/中华人民共和国地级行政区列表"
+          target="_blank"
+          >地级行政区列表</a
+        >所列土地面积，包括三沙市。部分土地调查数据与当前行政范围有差异。美国各州取自<a
+          href="https://www.census.gov/geographies/reference-files/2010/geo/state-area.html"
+          target="_blank"
+          >美国人口普查局 2010 年总面积</a
+        >。
+      </p>
+      <p>
+        其余标有“估算”的数值按原始多边形在 WGS84
+        椭球上计算。面积口径、年份和图形覆盖范围可能不同，子区相加可能与上级不符。三沙市岛礁仅为位置示意。省州级覆盖随资料而异，中国内地
+        31 个省级地区可继续查看市、地区、自治州或区县。
+      </p>
+      <p>
+        旗帜图标来自
+        <a href="flags/LICENSE.txt" target="_blank">flag-icons</a>。按 /
+        搜索，按 Esc 关闭浮窗，双击地图或使用加减按钮缩放。
+      </p>
+    </template>
+    <script src="app.js" defer></script>
+  </body>
+</html>
